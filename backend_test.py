@@ -47,19 +47,25 @@ def test_cors_headers():
     print("🔍 Testing CORS Headers...")
     
     try:
-        response = requests.get(f"{BACKEND_URL}/", timeout=10)
+        # Test CORS with OPTIONS preflight request
+        headers = {
+            'Origin': 'https://example.com',
+            'Access-Control-Request-Method': 'GET'
+        }
+        response = requests.options(f"{BACKEND_URL}/", headers=headers, timeout=10)
         
         cors_headers = {
             'Access-Control-Allow-Origin': response.headers.get('Access-Control-Allow-Origin'),
             'Access-Control-Allow-Methods': response.headers.get('Access-Control-Allow-Methods'),
-            'Access-Control-Allow-Headers': response.headers.get('Access-Control-Allow-Headers'),
             'Access-Control-Allow-Credentials': response.headers.get('Access-Control-Allow-Credentials')
         }
         
         print(f"   CORS Headers: {cors_headers}")
         
-        if cors_headers['Access-Control-Allow-Origin']:
-            print("   ✅ CORS headers are configured")
+        if (cors_headers['Access-Control-Allow-Origin'] and 
+            cors_headers['Access-Control-Allow-Methods'] and
+            cors_headers['Access-Control-Allow-Credentials']):
+            print("   ✅ CORS headers are properly configured")
             return True
         else:
             print("   ❌ CORS headers missing or not properly configured")
